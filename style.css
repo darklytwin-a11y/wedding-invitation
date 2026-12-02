@@ -1,0 +1,524 @@
+/* ==========================================================================
+   Свадебное приглашение — статика HTML/CSS/JS.
+   Палитра: тёмно-бордовый фон, бежевые карточки, насыщенный бордовый акцент.
+   Внешние шрифты не подключаются: используется системный серифный стек.
+   ========================================================================== */
+
+:root {
+  --bg: #3b0d12;
+  --bg-deep: #2a080c;
+  --beige: #e9dfd2;
+  --beige-soft: #f3e9dc;
+  --accent: #5a1220;
+  --accent-strong: #4a0e1a;
+  --line: rgba(233, 223, 210, 0.35);
+  --line-dark: rgba(90, 18, 32, 0.35);
+  --shadow: 0 18px 45px rgba(0, 0, 0, 0.28);
+  --radius-card: 28px;
+  --radius-pill: 999px;
+  --silk-shift: 0px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--beige);
+  font-family: Georgia, 'Times New Roman', serif;
+  /* Гарантируем отсутствие горизонтального скролла даже при параллаксе. */
+  overflow-x: hidden;
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+/* Атрибут hidden должен скрывать элементы даже там, где ниже задан display. */
+[hidden] {
+  display: none !important;
+}
+
+.page {
+  position: relative;
+  width: 100%;
+  background: var(--bg);
+}
+
+/* --------------------------------------------------------------------------
+   Блоки-картинки: ширина 100%, высота по естественной пропорции, без кропа.
+   -------------------------------------------------------------------------- */
+.image-block {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+}
+
+.image-block img {
+  width: 100%;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  /* object-fit не используется: изображение не обрезается. */
+}
+
+/* --------------------------------------------------------------------------
+   Шёлковые стыки.
+   Разумное решение: контейнер стыка имеет нулевую высоту, а картинка silk.png
+   абсолютно позиционируется и центрируется по шву через translateY(-50%).
+   Так стык перекрывает и низ предыдущего, и верх следующего блока без
+   жёстко заданных размеров и без белых щелей.
+   -------------------------------------------------------------------------- */
+.silk-joint {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  height: 0;
+  margin: 0;
+  padding: 0;
+  pointer-events: none;
+  /* Multiply применяем ко всему слою стыка: белый фон silk.png становится
+     невидимым поверх бордового фона и соседних картинок. */
+  mix-blend-mode: multiply;
+}
+
+.silk-img {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  /* Базовое центрирование по шву + параллакс-сдвиг из script.js. */
+  transform: translate3d(0, calc(-50% + var(--silk-shift, 0px)), 0);
+  will-change: transform;
+  backface-visibility: hidden;
+}
+
+/* --------------------------------------------------------------------------
+   Финальная секция: отсчёт + форма.
+   -------------------------------------------------------------------------- */
+.final-section {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  padding: clamp(48px, 8vw, 96px) 16px clamp(64px, 10vw, 120px);
+  background:
+    radial-gradient(1200px 500px at 50% -10%, rgba(233, 223, 210, 0.08), transparent 60%),
+    linear-gradient(180deg, var(--bg) 0%, var(--bg-deep) 100%);
+}
+
+.countdown {
+  width: min(920px, 100%);
+  margin: 0 auto clamp(40px, 6vw, 72px);
+  text-align: center;
+}
+
+.countdown-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(10px, 2vw, 20px);
+}
+
+.countdown-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  padding: clamp(16px, 3vw, 28px) 10px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: rgba(233, 223, 210, 0.06);
+}
+
+.countdown-value {
+  font-size: clamp(34px, 7vw, 64px);
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--beige-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.countdown-label {
+  font-size: clamp(13px, 2.4vw, 16px);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(233, 223, 210, 0.82);
+}
+
+.countdown-done {
+  margin: 0;
+  font-size: clamp(30px, 6vw, 56px);
+  line-height: 1.2;
+  color: var(--beige-soft);
+}
+
+/* --------------------------------------------------------------------------
+   Форма опроса гостей.
+   -------------------------------------------------------------------------- */
+.guest-form {
+  width: min(760px, 100%);
+  margin: 0 auto;
+}
+
+.form-title {
+  margin: 0 0 14px;
+  text-align: center;
+  font-size: clamp(34px, 6vw, 56px);
+  line-height: 1.15;
+  font-weight: 400;
+  font-style: italic;
+  color: var(--beige-soft);
+}
+
+.form-subtitle {
+  width: min(560px, 100%);
+  margin: 0 auto clamp(26px, 4vw, 40px);
+  text-align: center;
+  font-size: clamp(16px, 2.6vw, 19px);
+  line-height: 1.55;
+  color: rgba(233, 223, 210, 0.9);
+}
+
+.form-card {
+  margin: 0 0 clamp(18px, 3vw, 26px);
+  padding: clamp(20px, 4vw, 34px);
+  border: 1px solid rgba(233, 223, 210, 0.5);
+  border-radius: var(--radius-card);
+  background: var(--beige);
+  color: var(--accent);
+  box-shadow: var(--shadow);
+}
+
+.field-label {
+  display: block;
+  margin: 0 0 12px;
+  font-size: clamp(18px, 3vw, 22px);
+  font-weight: 700;
+  text-align: center;
+  color: var(--accent);
+}
+
+.text-input {
+  width: 100%;
+  min-width: 0;
+  padding: 15px 18px;
+  border: 1px solid var(--line-dark);
+  border-radius: var(--radius-pill);
+  background: var(--beige-soft);
+  color: var(--accent-strong);
+  font: inherit;
+  font-size: 17px;
+  outline: none;
+}
+
+.text-input::placeholder {
+  color: rgba(90, 18, 32, 0.55);
+}
+
+.text-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(90, 18, 32, 0.16);
+}
+
+.question-card {
+  border: 1px solid rgba(233, 223, 210, 0.5);
+}
+
+.question-number {
+  float: left;
+  width: 100%;
+  margin: 0 0 8px;
+  padding: 0;
+  text-align: center;
+  font-size: clamp(18px, 3vw, 22px);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+}
+
+.question-text {
+  clear: both;
+  margin: 0 0 clamp(18px, 3vw, 24px);
+  text-align: center;
+  font-size: clamp(19px, 3.2vw, 25px);
+  line-height: 1.35;
+  font-weight: 700;
+  color: var(--accent-strong);
+}
+
+.options {
+  display: grid;
+  gap: 12px;
+}
+
+.options--single {
+  grid-template-columns: 1fr;
+}
+
+/* Вопрос 02: на десктопе 2 колонки, на мобильных — 1. */
+.options--grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.option-pill {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 13px 18px;
+  border: 1px solid var(--line-dark);
+  border-radius: var(--radius-pill);
+  background: var(--beige-soft);
+  color: var(--accent);
+  cursor: pointer;
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+  user-select: none;
+}
+
+.option-pill:hover {
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+
+.option-pill:focus-within {
+  outline: 2px solid rgba(90, 18, 32, 0.55);
+  outline-offset: 3px;
+}
+
+/* Радиокнопка визуально скрыта, но доступна с клавиатуры и для скринридеров. */
+.option-pill input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.option-circle {
+  position: relative;
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  background: transparent;
+}
+
+.option-circle::after {
+  content: '';
+  position: absolute;
+  left: 7px;
+  top: 3px;
+  width: 6px;
+  height: 11px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(40deg);
+  opacity: 0;
+}
+
+.option-text {
+  min-width: 0;
+  font-size: clamp(16px, 2.6vw, 18px);
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+/* Выбранный вариант: бордовая пилюля, светлая галочка в кружке. */
+.option-pill.is-selected {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--beige-soft);
+}
+
+.option-pill.is-selected .option-circle {
+  border-color: var(--beige-soft);
+  background: rgba(233, 223, 210, 0.12);
+}
+
+.option-pill.is-selected .option-circle::after {
+  opacity: 1;
+}
+
+.form-status {
+  margin: 0 0 18px;
+  padding: 14px 18px;
+  border-radius: 18px;
+  border: 1px solid rgba(233, 223, 210, 0.45);
+  background: rgba(233, 223, 210, 0.1);
+  color: var(--beige-soft);
+  text-align: center;
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+.form-status.is-error {
+  border-color: rgba(255, 190, 190, 0.55);
+  background: rgba(120, 20, 35, 0.35);
+  color: #ffe9e9;
+}
+
+.submit-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: min(420px, 100%);
+  margin: 8px auto 0;
+  padding: 17px 26px;
+  border: 1px solid rgba(233, 223, 210, 0.55);
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--beige-soft);
+  font: inherit;
+  font-size: clamp(16px, 2.8vw, 19px);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+  transition: background-color 0.18s ease, transform 0.18s ease, opacity 0.18s ease;
+}
+
+.submit-button:hover:not(:disabled) {
+  background: var(--accent-strong);
+  transform: translateY(-1px);
+}
+
+.submit-button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.form-success {
+  width: min(760px, 100%);
+  margin: 0 auto;
+  padding: clamp(28px, 5vw, 48px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: rgba(233, 223, 210, 0.08);
+  text-align: center;
+}
+
+.form-success p {
+  margin: 0;
+  font-size: clamp(24px, 4.5vw, 36px);
+  line-height: 1.35;
+  color: var(--beige-soft);
+}
+
+/* --------------------------------------------------------------------------
+   Кнопка музыки поверх всего контента.
+   -------------------------------------------------------------------------- */
+.music-toggle {
+  position: fixed;
+  right: max(14px, env(safe-area-inset-right));
+  bottom: max(14px, env(safe-area-inset-bottom));
+  z-index: 9999;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 50px;
+  height: 50px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: rgba(59, 13, 18, 0.78);
+  color: var(--beige-soft);
+  cursor: pointer;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(6px);
+}
+
+.music-toggle:hover {
+  background: rgba(90, 18, 32, 0.88);
+}
+
+.music-toggle:focus-visible {
+  outline: 2px solid var(--beige-soft);
+  outline-offset: 3px;
+}
+
+.music-icon--on {
+  display: none;
+}
+
+.music-toggle.is-playing .music-icon--off {
+  display: none;
+}
+
+.music-toggle.is-playing .music-icon--on {
+  display: block;
+}
+
+/* --------------------------------------------------------------------------
+   Адаптивность: от 320 px. Форма и отсчёт в одну колонку на мобильных.
+   -------------------------------------------------------------------------- */
+@media (max-width: 640px) {
+  .countdown-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .options--grid {
+    grid-template-columns: 1fr;
+  }
+
+  .final-section {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .form-card {
+    padding: 20px 16px;
+    border-radius: 22px;
+  }
+
+  .option-pill {
+    padding: 13px 14px;
+  }
+
+  .music-toggle {
+    width: 46px;
+    height: 46px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .silk-img {
+    transform: translate3d(0, -50%, 0);
+    will-change: auto;
+  }
+
+  .option-pill,
+  .submit-button {
+    transition: none;
+  }
+}
