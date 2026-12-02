@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Анастасия и Дмитрий — приглашение на свадьбу</title>
+  <meta name="description" content="Одностраничное свадебное приглашение Анастасии и Дмитрия: место, программа, дресс-код, обратный отсчёт и опрос гостей.">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <!-- Фиксированная кнопка музыки. Скрыта, если audio/music.mp3 не загрузился. -->
+  <button id="music-toggle" class="music-toggle" type="button" aria-label="Включить звук" aria-pressed="false" hidden>
+    <!-- Звук выключен: динамик с перечёркиванием. -->
+    <svg class="music-icon music-icon--off" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+      <path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/>
+      <path d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <!-- Звук включён: динамик с волнами. -->
+    <svg class="music-icon music-icon--on" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+      <path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/>
+      <path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </button>
+
+  <main class="page">
+    <!-- Блок 1. Текст уже внутри изображения, HTML-оверлеев нет. -->
+    <section class="image-block" aria-label="Приглашение на свадьбу">
+      <img src="img/block-1.jpg" alt="Приглашение на свадьбу Анастасии и Дмитрия" decoding="async" fetchpriority="high">
+    </section>
+
+    <!-- Шёлковый стык 1: перекрывает низ block-1 и верх block-2. -->
+    <div class="silk-joint" aria-hidden="true">
+      <img class="silk-img" src="img/silk.png" alt="" decoding="async">
+    </div>
+
+    <!-- Блок 2. -->
+    <section class="image-block" aria-label="Место проведения">
+      <img src="img/block-2.jpg" alt="Место проведения: ресторан Villa Rose, Москва, ул. Садовая, 12" loading="lazy" decoding="async">
+    </section>
+
+    <!-- Шёлковый стык 2. -->
+    <div class="silk-joint" aria-hidden="true">
+      <img class="silk-img" src="img/silk.png" alt="" loading="lazy" decoding="async">
+    </div>
+
+    <!-- Блок 3. -->
+    <section class="image-block" aria-label="План торжества">
+      <img src="img/block-3.jpg" alt="План торжества: регистрация, банкет, торт, салют, окончание" loading="lazy" decoding="async">
+    </section>
+
+    <!-- Шёлковый стык 3. -->
+    <div class="silk-joint" aria-hidden="true">
+      <img class="silk-img" src="img/silk.png" alt="" loading="lazy" decoding="async">
+    </div>
+
+    <!-- Блок 4. -->
+    <section class="image-block" aria-label="Дресс-код">
+      <img src="img/block-4.jpg" alt="Дресс-код: бордовый стиль и гармоничные оттенки" loading="lazy" decoding="async">
+    </section>
+
+    <!-- Шёлковый стык 4: между block-4 и финальной HTML-секцией. -->
+    <div class="silk-joint" aria-hidden="true">
+      <img class="silk-img" src="img/silk.png" alt="" loading="lazy" decoding="async">
+    </div>
+
+    <!-- Финальная HTML-секция: обратный отсчёт и форма опроса. -->
+    <section class="final-section" id="final-section" aria-label="Обратный отсчёт и опрос гостей">
+      <div class="countdown" aria-label="Обратный отсчёт до свадьбы">
+        <div class="countdown-grid" id="countdown-grid">
+          <div class="countdown-item">
+            <span class="countdown-value" id="cd-days">00</span>
+            <span class="countdown-label">дней</span>
+          </div>
+          <div class="countdown-item">
+            <span class="countdown-value" id="cd-hours">00</span>
+            <span class="countdown-label">часов</span>
+          </div>
+          <div class="countdown-item">
+            <span class="countdown-value" id="cd-minutes">00</span>
+            <span class="countdown-label">минут</span>
+          </div>
+          <div class="countdown-item">
+            <span class="countdown-value" id="cd-seconds">00</span>
+            <span class="countdown-label">секунд</span>
+          </div>
+        </div>
+        <p class="countdown-done" id="countdown-done" hidden>Этот день настал!</p>
+      </div>
+
+      <form class="guest-form" id="guest-form" novalidate>
+        <h2 class="form-title">Дорогие гости!</h2>
+        <p class="form-subtitle">Пожалуйста, ответьте на несколько вопросов, чтобы мы могли лучше подготовиться к нашему торжеству</p>
+
+        <div class="form-card">
+          <label class="field-label" for="guest-name">Имя и фамилия</label>
+          <input class="text-input" id="guest-name" name="name" type="text" required autocomplete="name" placeholder="Введите имя и фамилию">
+        </div>
+
+        <fieldset class="form-card question-card">
+          <legend class="question-number">01.</legend>
+          <p class="question-text">Сможете ли вы прийти?</p>
+          <div class="options options--single">
+            <label class="option-pill">
+              <input type="radio" name="attendance" value="Да, обязательно" required>
+              <span class="option-circle" aria-hidden="true"></span>
+              <span class="option-text">Да, обязательно</span>
+            </label>
+            <label class="option-pill">
+              <input type="radio" name="attendance" value="К сожалению не получится">
+              <span class="option-circle" aria-hidden="true"></span>
+              <span class="option-text">К сожалению не получится</span>
+            </label>
+            <label class="option-pill">
+              <input type="radio" name="attendance" value="Ещё не решили">
+              <span class="option-circle" aria-hidden="true"></span>
+              <span class="option-text">Ещё не решили</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset class="form-card question-card">
+          <legend class="question-number">02.</legend>
+          <p class="question-text">Что бы сделать ваше присутствие комфортным, ответьте какие напитки вы предпочитаете?</p>
+          <div class="options options--grid">
+            <label class="option-pill">
+              <input type="radio" name="drink" value="Шампанское" required>
+              <span class="option-circle" aria-hidden="true"></span>
+              <span class="option-text">Шампанское</span>
+            </label>
+            <label class="option-pill">
+              <input type="radio" name="drink" value="Коньяк">
+              <span class="option-circle" aria-hidden="true"></span>
+              <span class="option-text">Коньяк</span>
+            </label>
+            <label class="option-pill">
+              <input type="radio" name="drink" value="Водка">
+              <span class="option-circle" aria-hidden="true"></span>
+              <span class="option-text">Водка</span>
+            </label>
+            <label class="option-pill">
+              <input type="radio" name="drink" value="Вино">
+              <span class="option-circle" aria-hidden="true"></span>
+              <span class="option-text">Вино</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <p class="form-status" id="form-status" role="status" aria-live="polite" hidden></p>
+
+        <button class="submit-button" id="submit-button" type="submit">
+          <span>Отправить ответ</span>
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+            <path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </form>
+
+      <div class="form-success" id="form-success" hidden>
+        <p>Спасибо! Ваш ответ отправлен.</p>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
