@@ -97,19 +97,18 @@
 
   /* ------------------------------------------------------------------------
      Музыка.
-     Автозапуск запрещён браузерами: первая попытка play() на первом скролле.
-     Если promise отклонён — повторяем при первом клике/тапе по странице.
+     Автовключение при первом скроллинге; если браузер блокирует звук без
+     жеста — повторяем попытки при скролле и первом касании/клике/клавише.
      Если файл не загрузился — кнопку скрываем, ошибки в консоль не выводим.
      ------------------------------------------------------------------------ */
   var musicButton = document.getElementById('music-toggle');
   var audio = new Audio();
   var musicFailed = false;
-  var scrollPlayAttempted = false;
-  var waitingForGesture = false;
+  var userPausedMusic = false;
 
   audio.loop = true;
-  // metadata достаточно, чтобы поймать 404/ошибку файла и скрыть кнопку.
-  audio.preload = 'metadata';
+  // Подгружаем файл заранее, чтобы при первом скролле звук стартовал сразу.
+  audio.preload = 'auto';
   audio.src = 'audio/music.mp3';
 
   function setMusicUI(isPlaying) {
@@ -121,7 +120,6 @@
 
   function hideMusicButton() {
     musicFailed = true;
-    waitingForGesture = false;
     if (musicButton) musicButton.hidden = true;
     try {
       audio.pause();
@@ -138,37 +136,32 @@
     if (promise && typeof promise.then === 'function') {
       promise.then(function () {
         setMusicUI(true);
-        waitingForGesture = false;
       }).catch(function () {
-        // Браузер заблокировал автозапуск: ждём первого клика/тапа.
+        // Браузер пока блокирует звук — повторим при следующем скролле/жесте.
         setMusicUI(false);
-        waitingForGesture = true;
       });
     } else {
       setMusicUI(!audio.paused);
     }
   }
 
-  function onFirstScroll() {
-    if (!scrollPlayAttempted) {
-      scrollPlayAttempted = true;
-      tryPlayMusic();
-    }
-    requestParallax();
-  }
-
-  function onFirstGesture(event) {
-    if (!waitingForGesture || musicFailed) return;
+  // Автовключение при первом скроллинге. Если браузер требует жест пользователя,
+  // пробуем снова при каждом скролле и при первом касании/клике/клавише,
+  // пока музыка не заиграет. Если гость выключил звук кнопкой — сами не включаем.
+  function autoStartMusic(event) {
+    if (musicFailed || userPausedMusic || !audio.paused) return;
     // Клик по самой кнопке музыки обрабатывается отдельно.
-    if (musicButton && event && musicButton.contains(event.target)) return;
-    waitingForGesture = false;
+    if (musicButton && event && event.target && musicButton.contains(event.target)) return;
     tryPlayMusic();
   }
 
-  window.addEventListener('scroll', onFirstScroll, { passive: true });
-  document.addEventListener('pointerdown', onFirstGesture, { passive: true });
-  document.addEventListener('click', onFirstGesture);
-  document.addEventListener('touchend', onFirstGesture, { passive: true });
+  window.addEventListener('scroll', autoStartMusic, { passive: true });
+  window.addEventListener('wheel', autoStartMusic, { passive: true });
+  document.addEventListener('touchstart', autoStartMusic, { passive: true });
+  document.addEventListener('touchend', autoStartMusic, { passive: true });
+  document.addEventListener('pointerdown', autoStartMusic, { passive: true });
+  document.addEventListener('click', autoStartMusic);
+  document.addEventListener('keydown', autoStartMusic);
 
   if (musicButton) {
     musicButton.hidden = false;
@@ -179,6 +172,7 @@
       if (musicFailed) return;
 
       if (audio.paused) {
+        userPausedMusic = false;
         tryPlayMusic();
       } else {
         try {
@@ -186,19 +180,23 @@
         } catch (e) {
           // Молча игнорируем.
         }
+        userPausedMusic = true;
         setMusicUI(false);
       }
     });
   }
 
   /* ------------------------------------------------------------------------
-     Форма опросa гостей: выбранные пилюли и отправка через Web3Forms.
+     Форма опроса гостей: выбранные пилюли и отправка через Web3Forms.
+     Вопрос 02 — несколько напитков (checkbox). Вопрос 03 — аллергия.
      ------------------------------------------------------------------------ */
   var form = document.getElementById('guest-form');
   var submitButton = document.getElementById('submit-button');
   var formStatus = document.getElementById('form-status');
   var formSuccess = document.getElementById('form-success');
   var nameInput = document.getElementById('guest-name');
+  var allergyNone = document.querySelector('input[name="allergy-none"]');
+  var allergyText = document.getElementById('allergy-text');
   var WEB3FORMS_ACCESS_KEY = 'b8035995-0ddf-452a-9bf4-a107f375c152';
   var isSending = false;
 
@@ -206,7 +204,7 @@
     if (!form) return;
     var pills = form.querySelectorAll('.option-pill');
     Array.prototype.forEach.call(pills, function (pill) {
-      var input = pill.querySelector('input[type="radio"]');
+      var input = pill.querySelector('input[type="radio"], input[type="checkbox"]');
       pill.classList.toggle('is-selected', !!(input && input.checked));
     });
   }
@@ -229,7 +227,7 @@
     updateSelectedPills();
 
     form.addEventListener('change', function (event) {
-      if (event.target && event.target.matches('input[type="radio"]')) {
+      if (event.target && event.target.matches('input[type="radio"], input[type="checkbox"]')) {
         updateSelectedPills();
       }
     });
@@ -237,6 +235,22 @@
     if (nameInput) {
       nameInput.addEventListener('input', function () {
         nameInput.setCustomValidity('');
+      });
+    }
+
+    // Вопрос 03: «Нет» и текст взаимоисключающие.
+    // Отметили «Нет» — очищаем поле; начали писать — снимаем «Нет».
+    if (allergyNone && allergyText) {
+      allergyNone.addEventListener('change', function () {
+        if (allergyNone.checked) {
+          allergyText.value = '';
+        }
+      });
+      allergyText.addEventListener('input', function () {
+        if (allergyText.value.trim() !== '' && allergyNone.checked) {
+          allergyNone.checked = false;
+          updateSelectedPills();
+        }
       });
     }
 
@@ -261,7 +275,24 @@
       }
 
       var attendance = form.querySelector('input[name="attendance"]:checked');
-      var drink = form.querySelector('input[name="drink"]:checked');
+
+      // Вопрос 02: несколько напитков; требуем хотя бы один.
+      var drinkValues = [];
+      Array.prototype.forEach.call(form.querySelectorAll('input[name="drink"]:checked'), function (input) {
+        drinkValues.push(input.value);
+      });
+      if (drinkValues.length === 0) {
+        showStatus('Пожалуйста, выберите хотя бы один напиток.', true);
+        return;
+      }
+
+      // Вопрос 03: «Нет», текст аллергии или «Не указано».
+      var allergyAnswer = 'Не указано';
+      if (allergyNone && allergyNone.checked) {
+        allergyAnswer = 'Нет';
+      } else if (allergyText && allergyText.value.trim() !== '') {
+        allergyAnswer = allergyText.value.trim();
+      }
 
       var payload = {
         access_key: WEB3FORMS_ACCESS_KEY,
@@ -269,7 +300,8 @@
         name: fullName,
         'Имя и фамилия': fullName,
         'Сможете ли вы прийти?': attendance ? attendance.value : '',
-        'Какие напитки вы предпочитаете?': drink ? drink.value : ''
+        'Какие напитки вы предпочитаете?': drinkValues.join(', '),
+        'Нет ли у вас аллергии?': allergyAnswer
       };
 
       isSending = true;

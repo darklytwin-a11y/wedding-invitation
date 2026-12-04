@@ -59,10 +59,7 @@
       <img src="img/block-4.jpg" alt="Дресс-код: бордовый стиль и гармоничные оттенки" loading="lazy" decoding="async">
     </section>
 
-    <!-- Шёлковый стык 4: между block-4 и финальной HTML-секцией. -->
-    <div class="silk-joint" aria-hidden="true">
-      <img class="silk-img" src="img/silk.png" alt="" loading="lazy" decoding="async">
-    </div>
+    <!-- Четвёртый шёлковый стык убран: между block-4 и финальной секцией клипарата нет. -->
 
     <!-- Финальная HTML-секция: обратный отсчёт и форма опроса. -->
     <section class="final-section" id="final-section" aria-label="Обратный отсчёт и опрос гостей">
@@ -122,24 +119,25 @@
         <fieldset class="form-card question-card">
           <legend class="question-number">02.</legend>
           <p class="question-text">Что бы сделать ваше присутствие комфортным, ответьте какие напитки вы предпочитаете?</p>
+          <!-- Вопрос 02: можно выбрать несколько напитков (checkbox). -->
           <div class="options options--grid">
             <label class="option-pill">
-              <input type="radio" name="drink" value="Шампанское" required>
+              <input type="checkbox" name="drink" value="Шампанское">
               <span class="option-circle" aria-hidden="true"></span>
               <span class="option-text">Шампанское</span>
             </label>
             <label class="option-pill">
-              <input type="radio" name="drink" value="Коньяк">
+              <input type="checkbox" name="drink" value="Коньяк">
               <span class="option-circle" aria-hidden="true"></span>
               <span class="option-text">Коньяк</span>
             </label>
             <label class="option-pill">
-              <input type="radio" name="drink" value="Водка">
+              <input type="checkbox" name="drink" value="Водка">
               <span class="option-circle" aria-hidden="true"></span>
               <span class="option-text">Водка</span>
             </label>
             <label class="option-pill">
-              <input type="radio" name="drink" value="Вино">
+              <input type="checkbox" name="drink" value="Вино">
               <span class="option-circle" aria-hidden="true"></span>
               <span class="option-text">Вино</span>
             </label>
