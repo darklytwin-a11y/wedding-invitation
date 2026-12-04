@@ -146,6 +146,20 @@
           </div>
         </fieldset>
 
+        <!-- Вопрос 03: аллергия. «Нет» или короткий текст (необязательно). -->
+        <fieldset class="form-card question-card">
+          <legend class="question-number">03.</legend>
+          <p class="question-text">Нет ли у вас аллергии? Если есть, напишите.</p>
+          <div class="options options--single">
+            <label class="option-pill">
+              <input type="checkbox" name="allergy-none" value="Нет">
+              <span class="option-circle" aria-hidden="true"></span>
+              <span class="option-text">Нет</span>
+            </label>
+          </div>
+          <input class="text-input allergy-input" id="allergy-text" name="allergy" type="text" maxlength="120" placeholder="Если есть, напишите на что" autocomplete="off">
+        </fieldset>
+
         <p class="form-status" id="form-status" role="status" aria-live="polite" hidden></p>
 
         <button class="submit-button" id="submit-button" type="submit">

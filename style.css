@@ -247,6 +247,11 @@ main > .silk-joint:nth-of-type(3) > .silk-img {
   box-shadow: 0 0 0 3px rgba(90, 18, 32, 0.16);
 }
 
+/* Поле аллергии в вопросе 03: отступ от пилюли «Нет». */
+.allergy-input {
+  margin-top: 12px;
+}
+
 .question-card {
   border: 1px solid rgba(233, 223, 210, 0.5);
 }
@@ -525,5 +530,8 @@ main > .silk-joint:nth-of-type(3) > .silk-img {
   .option-pill,
   .submit-button {
     transition: none;
+  }
+}
+ansition: none;
   }
 }
