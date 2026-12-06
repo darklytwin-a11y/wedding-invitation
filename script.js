@@ -13,6 +13,7 @@
   var targetDate = new Date('2026-12-25T12:00:00');
   var countdownGrid = document.getElementById('countdown-grid');
   var countdownDone = document.getElementById('countdown-done');
+  var countdownHeading = document.getElementById('countdown-heading');
   var cdDays = document.getElementById('cd-days');
   var cdHours = document.getElementById('cd-hours');
   var cdMinutes = document.getElementById('cd-minutes');
@@ -29,6 +30,7 @@
     if (diff <= 0) {
       if (countdownGrid) countdownGrid.hidden = true;
       if (countdownDone) countdownDone.hidden = false;
+      if (countdownHeading) countdownHeading.hidden = true;
       if (countdownTimer) {
         clearInterval(countdownTimer);
         countdownTimer = null;
